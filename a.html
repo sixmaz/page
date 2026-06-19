@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+</head>
+
+<body>
+
+    <div>
+        <center>add account</center>
+    </div>
+    <br>
+    <div>
+        <label for="account_id">account_id</label>
+        <input type="text" placeholder="account id" id="account_id">
+    </div>
+
+    <br>
+
+    <div>
+        <label for="ea_access">ea_access</label>
+        <input type="text" placeholder="EA Access" id="ea_access">
+    </div>
+
+    <br>
+
+    <div>
+        <label for="active_days">active_days</label>
+        <input type="text" placeholder="active days" id="active_days">
+    </div>
+
+    <br>
+
+    <input type="button" value="update" id="add_button">
+
+    <hr>
+
+    <br>
+
+    <input type="text" placeholder="find account id" id="finder">
+    <input type="button" value="search" id="finder_button">
+
+    <br>
+    <br>
+
+    <table border="1" width="100%" id="account_table">
+        <thead>
+            <tr>
+                <th>Account ID</th>
+                <th>EA Access</th>
+                <th>Expire</th>
+                <th>Account Name</th>
+                <th>Server Name</th>
+                <th>Broker Name</th>
+                <th>Account Profit</th>
+                <th>Account Balance</th>
+                <th>Account Equity</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="table_body">
+            <!-- JS จะ inject data ลงตรงนี้ -->
+        </tbody>
+    </table>
+
+    <script>
+        document.getElementById("add_button").addEventListener("click", async function () {
+            const account_id = document.getElementById("account_id").value.trim();
+            const ea_access = document.getElementById("ea_access").value.trim();
+            const active_days = document.getElementById("active_days").value.trim();
+            if (account_id && ea_access && active_days) {
+                const res = await fetch("/add_account", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        account_id: account_id,
+                        ea_access: ea_access,
+                        active_days: active_days
+                    })
+                });
+                console.log(res)
+            }
+        });
+        window.addEventListener("load", async () => {
+            const res = await fetch("/read");
+            const list = await res.json();
+
+            const tbody = document.getElementById("table_body");
+            tbody.innerHTML = "";
+
+            list.forEach(item => {
+                const row = JSON.parse(item.value);
+
+                const tr = document.createElement("tr");
+
+                tr.innerHTML = `
+  <td><input type="text" id="account_id_${row.account_id}" value="${row.account_id}"></td>
+  <td><input type="text" id="ea_access_${row.account_id}" value="${Array.isArray(row.ea_access) ? row.ea_access.join(", ") : (row.ea_access || "")}"></td>
+  <td><input type="number" id="active_days_${row.account_id}" value="${row.active_days || 0}"></td>
+  <td><input type="text" id="account_name_${row.account_id}" value="${row.account_name || ""}"></td>
+  <td><input type="text" id="server_name_${row.account_id}" value="${row.server_name || ""}"></td>
+  <td><input type="text" id="broker_name_${row.account_id}" value="${row.broker_name || ""}"></td>
+  <td><input type="number" id="account_profit_${row.account_id}" value="${row.account_profit || 0}"></td>
+  <td><input type="number" id="account_balance_${row.account_id}" value="${row.account_balance || 0}"></td>
+  <td><input type="number" id="account_equity_${row.account_id}" value="${row.account_equity || 0}"></td>
+  <td>
+    <button onclick="deleteRow('${row.account_id}')">Delete</button>
+    <button onclick="updateRow('${row.account_id}')">Update</button>
+  </td>
+`;
+
+                tbody.appendChild(tr);
+            });
+        });
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        function updateRow(id) {
+            const account_id = document.getElementById(`account_id_${id}`).value;
+            const ea_access = document.getElementById(`ea_access_${id}`).value;
+            const active_days = document.getElementById(`active_days_${id}`).value;
+            const account_name = document.getElementById(`account_name_${id}`).value;
+            const server_name = document.getElementById(`server_name_${id}`).value;
+            const broker_name = document.getElementById(`broker_name_${id}`).value;
+            const account_profit = document.getElementById(`account_profit_${id}`).value;
+            const account_balance = document.getElementById(`account_balance_${id}`).value;
+            const account_equity = document.getElementById(`account_equity_${id}`).value;
+
+            console.log({
+                account_id,
+                ea_access,
+                active_days,
+                account_name,
+                server_name,
+                broker_name,
+                account_profit,
+                account_balance,
+                account_equity
+            });
+        }
+    </script>
+</body>
+
+</html>
